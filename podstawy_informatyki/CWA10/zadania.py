@@ -1,14 +1,15 @@
 import os
-from encodings import utf_8
 
 CZERWONY = "\033[31m"
 ZIELONY ="\033[32m"
 ZOLTY ="\033[33m"
 RESET ="\033[0m"
+alfabet = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "r", "s", "t", "u", "w", "x", "y", "z"]
 
 def zaszyfruj(sposob, slowo, zmienna2):
-    zmienna2 = int(zmienna2)
+
     if sposob=="przes":
+        zmienna2 = int(zmienna2)
         tabela_przestawien = []
         for each in slowo:
             if((ord(each) + zmienna2)//127):
@@ -20,9 +21,21 @@ def zaszyfruj(sposob, slowo, zmienna2):
             for each in tabela_przestawien:
                     slowo = slowo + chr(each)
             file.write(slowo)
+    else:
+        tabela_z_kluczem = []
+        for each in zmienna2:
+            tabela_z_kluczem.append(each.lower())
+        for each in alfabet:
+            if each not in tabela_z_kluczem:
+                tabela_z_kluczem.append(each)
+        zakluczowane = ''
+        for each in slowo:
+            zakluczowane = zakluczowane + tabela_z_kluczem[alfabet.index(each)]
+        with open("haslo.txt", "w") as file:
+            file.write(zakluczowane)
 def odszyfruj(sposob, slowo, zmienna2):
-    zmienna2 = int(zmienna2)
     if sposob=="przes":
+        zmienna2 = int(zmienna2)
         with open("haslo.txt", "r", encoding="utf-8") as file:
             slowo = (file.readline()).strip()
         tabela_przestawien = []
@@ -36,6 +49,22 @@ def odszyfruj(sposob, slowo, zmienna2):
             for each in tabela_przestawien:
                     slowo = slowo + chr(each)
             file.write(slowo)
+    else:
+        with open("haslo.txt", "r", encoding="utf-8") as file:
+            slowo = (file.readline()).strip()
+        tabela_z_kluczem = []
+        for each in zmienna2:
+            tabela_z_kluczem.append(each.lower())
+        for each in alfabet:
+            if each not in tabela_z_kluczem:
+                tabela_z_kluczem.append(each)
+        print(tabela_z_kluczem)
+        zakluczowane = ''
+        for each in slowo:
+            zakluczowane = zakluczowane + alfabet[tabela_z_kluczem.index(each)]
+        with open("haslo.txt", "w") as file:
+            file.write(zakluczowane)
+
 
 
 while True:
@@ -66,7 +95,7 @@ while True:
                 if(metoda=="1"):
                     odszyfruj("przes", " " ,input("podaj liczbe przesuniecia: "))
                 elif(metoda=="2"):
-                    odszyfruj("slowo", input("podaj klucz: "))
+                    odszyfruj("slowo", " " ,input("podaj klucz: "))
                 else:
                     break
             case "2":
