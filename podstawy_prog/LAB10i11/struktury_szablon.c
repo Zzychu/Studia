@@ -1,5 +1,8 @@
 #include <stdio.h>
+#include <stdlib.h>
 
+
+#define N 8
 // definicja typu strukturalnego (można podać obie postacie i korzystać później z jednej z nich)
 // 3.a bez użycia typedef
 
@@ -19,6 +22,12 @@ typedef struct {
   char ranga;
 } kapela;
 
+typedef struct {
+  double d;
+  char tab_c[N];
+  int m;
+} przyk;
+
 // 5.1.a deklaracja funkcji fun_strukt
 
 void fun_strukt(kapela a);
@@ -29,7 +38,10 @@ kapela fun_strukt_out(kapela a);
 
 // 5.5.a deklaracja funkcji fun_strukt_wsk
 
-kapela fun_strukt_wsk(kapela *a);
+void fun_strukt_wsk(kapela *a);
+kapela fun_strukt_wsk_kopia(kapela *a);
+void fun_strukt_wsk_inout(kapela *a);
+kapela *fun_strukt_wsk_out(kapela a);
 
 int main (void)
 {
@@ -114,21 +126,43 @@ int main (void)
   
   printf("poczatkowe wartości pól obiekt_3: czlonkowie: %i, nazwa: %s, ranga: %c\n", obiekt_3.czlonkowie, obiekt_3.nazwa, obiekt_3.ranga);
 
-  //-------------------------------- 3.0 ------------------------------------
 
   // 8. wywołanie funkcji fun_strukt_wsk_kopia (po odpowiedniej deklaracji i definicji)
   //    z adresem obiektu 3 jako argumentem oraz przypisanie (skopiowanie) zwracanej przez
   //    fun_strukt_wsk_kopia struktury (z całą zawartością) do nowej zmiennej obiekt_4
   //    zaprojektowanego typu w operacji inicjowania
+  
+  kapela obiekt_4 = fun_strukt_wsk_kopia(&obiekt_3);
+  
+   
 
   //    wypisanie wartości pól zmiennej obiekt_4 z pomocą operatora .
   //    np. printf("Początkowe wartości pól obiekt_4: ....", ....);
 
+printf("poczatkowe wartości pól obiekt_4: czlonkowie: %i, nazwa: %s, ranga: %c\n", obiekt_4.czlonkowie, obiekt_4.nazwa, obiekt_4.ranga);
+
   // 10. wywołanie funkcji fun_strukt_wsk_inout (po odpowiedniej deklaracji i definicji)
   //     z adresem obiektu 4 jako argumentem
 
+fun_strukt_wsk_inout(&obiekt_4);
+
   //    wypisanie wartości pól zmiennej obiekt_4 z pomocą operatora .
   //    np. printf("Po wywołaniu fun_strukt_wsk_inout - wartości pól obiekt_4: ....", ....);
+  
+  printf("poczatkowe wartości pól obiekt_4 po fun_strukt_wsk_inout: czlonkowie: %i, nazwa: %s, ranga: %c\n", obiekt_4.czlonkowie, obiekt_4.nazwa, obiekt_4.ranga);
+  
+  
+  kapela *obiekt_5 = fun_strukt_wsk_out(obiekt_4);
+  
+
+  
+  printf("zmienione wartości pól obiekt_5: czlonkowie: %i, nazwa: %s, ranga: %c\n", obiekt_5->czlonkowie, obiekt_5->nazwa, obiekt_5->ranga);
+
+  free(obiekt_5);
+  
+  przyk obiekt_6 = {25.444,"tab",5};
+  
+  printf("%li\n", sizeof(obiekt_6));
 
   printf("Koniec programu.\n");
 }
@@ -163,7 +197,7 @@ kapela fun_strukt_out(kapela obiekt) {
 
 // 5.5.b definicja funkcji fun_strukt_wsk
 
-kapela fun_strukt_wsk(kapela *wsk) {
+void fun_strukt_wsk(kapela *wsk) {
 
   printf("wartości pól obiekt_2 przy uzyciu wskaznika w fun_strukt_wsk: czlonkowie: %i, nazwa: %s, ranga: %c\n", wsk->czlonkowie, wsk->nazwa, wsk->ranga);
   
@@ -177,14 +211,41 @@ kapela fun_strukt_wsk(kapela *wsk) {
   printf("zmienione wartości pól obiekt_2 przy uzyciu wskaznika w fun_strukt_wsk: czlonkowie: %i, nazwa: %s, ranga: %c\n", wsk->czlonkowie, wsk->nazwa, wsk->ranga);
 };
 
-//{
+kapela fun_strukt_wsk_kopia(kapela *wsk) {
+  kapela lokalna = {wsk->czlonkowie,*wsk->nazwa,wsk->ranga};
+  lokalna.czlonkowie = 1;
+  char slowo_pomocnicze[] = "The Backseat lovers";
+  for(int i = 0; i < sizeof(slowo_pomocnicze); i++) {
+    lokalna.nazwa[i] = slowo_pomocnicze[i];
+  }
+  lokalna.ranga = *"C";
+  return lokalna;
+}
 
-  // wypisanie wartości pól struktury wskaźnik do której został przesłany jako argument
+void fun_strukt_wsk_inout(kapela *wsk) {
 
-  // modyfikacja wartości pól struktury
+  kapela lokalna = {wsk->czlonkowie,*wsk->nazwa,wsk->ranga};
+   lokalna.czlonkowie = 4;
+  char slowo_pomocnicze[] = "The Ks";
+  for(int i = 0; i < sizeof(slowo_pomocnicze); i++) {
+    lokalna.nazwa[i] = slowo_pomocnicze[i];
+  }
+  lokalna.ranga = *"A";
+  printf("zmienione wartości pól zmiennej lokalnej fun_strukt_wsk_inout: czlonkowie: %i, nazwa: %s, ranga: %c\n", lokalna.czlonkowie, lokalna.nazwa, lokalna.ranga);
+  
+  *wsk = lokalna;
+};
 
-  // wypisanie zmodyfikowanych wartości pól struktury 
-
-//}
-
-
+kapela *fun_strukt_wsk_out(kapela obiekt) {
+  kapela *aloc = malloc(sizeof(obiekt));
+  
+   if (sizeof(*aloc) == 0) {
+      printf("Memory allocation failed\n");
+      exit(-1);
+    }
+    else {
+      *aloc = obiekt;
+    }
+    kapela *wsk = aloc;
+  return wsk;
+}
